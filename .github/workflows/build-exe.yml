@@ -1,0 +1,35 @@
+name: Build Raycasting.exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install numpy scikit-image imageio matplotlib pyinstaller
+      - name: Build exe
+        run: pyinstaller --onefile --name Raycasting raycasting.py
+      - name: Smoke test
+        run: dist\Raycasting.exe --help
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Raycasting-exe
+          path: dist/Raycasting.exe
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Raycasting v1.0.0
+          files: dist/Raycasting.exe
